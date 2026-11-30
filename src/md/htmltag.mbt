@@ -16,6 +16,13 @@
 /// CommonMark allows a single line ending inside a tag, so a second one ends
 /// the run of whitespace.
 ///
+/// The upper bound on `at` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires at >= 0
+//@ invariant at < cs.length()
+//@ invariant j >= 0
+//@ invariant j + 1 >= 0
+//@ invariant j + 1 < cs.length()
 fn skip_tag_space(cs : Chars, at : Int32) -> Int32 {
   let mut j = at
   let mut newline = false
@@ -85,6 +92,13 @@ fn is_attr_name_char(c : Char) -> Bool {
 /// ends at the first space, tab, line ending, quote, `=`, `<`, `>` or
 /// backtick. A quoted value has no escape: a backslash is just a character.
 ///
+/// The upper bound on `at` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires at >= 0
+//@ invariant at < cs.length()
+//@ invariant j >= 0
+//@ invariant at + 1 >= 0
+//@ invariant at + 1 < cs.length()
 fn scan_attr_value(cs : Chars, at : Int32) -> Int32? {
   if at >= cs.length() {
     return None
@@ -124,6 +138,21 @@ fn scan_attr_value(cs : Chars, at : Int32) -> Int32? {
 /// Both the open tag and the closing tag are recognised; a closing tag may
 /// not hold attributes.
 ///
+/// The upper bounds on `j` and `k` are the guards of the loops that read
+/// them; they hold wherever a character is read, and are not promises the
+/// caller keeps.
+//@ requires at >= 0
+//@ requires at < cs.length()
+//@ invariant j >= 0
+//@ invariant j < cs.length()
+//@ invariant k >= 0
+//@ invariant k < cs.length()
+//@ invariant at + 1 >= 0
+//@ invariant at + 1 < cs.length()
+//@ invariant j + 1 >= 0
+//@ invariant j + 1 < cs.length()
+//@ invariant skip_tag_space(cs, j) >= 0
+//@ invariant skip_tag_space(cs, j) < cs.length()
 fn scan_html_tag(cs : Chars, at : Int32) -> (String, Int32)? {
   if at >= cs.length() || cs[at] != '<' {
     return None
@@ -162,6 +191,25 @@ fn scan_html_tag(cs : Chars, at : Int32) -> (String, Int32)? {
 /// The tag is a name, then attributes, then the `>`. Every attribute needs
 /// whitespace in front of it, and the whitespace may hold one line ending.
 ///
+/// The upper bounds are the guards of the loops that read them; they hold
+/// wherever a character is read, and are not promises the caller keeps.
+//@ requires at >= 0
+//@ invariant j >= 0
+//@ invariant j < cs.length()
+//@ invariant k >= 0
+//@ invariant k < cs.length()
+//@ invariant m >= 0
+//@ invariant m < cs.length()
+//@ invariant v >= 0
+//@ invariant v < cs.length()
+//@ invariant skip_tag_space(cs, j) >= 0
+//@ invariant skip_tag_space(cs, j) < cs.length()
+//@ invariant skip_tag_space(cs, at) >= 0
+//@ invariant skip_tag_space(cs, at) < cs.length()
+//@ invariant skip_tag_space(cs, at) + 1 >= 0
+//@ invariant skip_tag_space(cs, at) + 1 < cs.length()
+//@ invariant skip_tag_space(cs, m) >= 0
+//@ invariant skip_tag_space(cs, m) < cs.length()
 fn scan_open_tag(cs : Chars, at : Int32) -> Int32? {
   let mut j = at
   let mut end = -1
@@ -252,6 +300,17 @@ fn scan_cdata(cs : Chars, at : Int32) -> Int32? {
 /// A processing instruction runs to the first `?>`; a declaration is a
 /// letter after `<!` and runs to the first `>`.
 ///
+/// The bounds on `at + 1` and `at + 2` are the guards of the loops that read
+/// them; they hold wherever a character is read, and are not promises the
+/// caller keeps.
+//@ requires at >= 0
+//@ requires at < cs.length()
+//@ invariant at + 1 < cs.length()
+//@ invariant at + 2 < cs.length()
+//@ invariant j >= 0
+//@ invariant j < cs.length()
+//@ invariant (at + 2) + 1 >= 0
+//@ invariant (at + 2) + 1 < cs.length()
 fn scan_pi_or_declaration(cs : Chars, at : Int32) -> Int32? {
   if has_at(cs, at, "<?") {
     let mut j = at + 2

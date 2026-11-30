@@ -43,6 +43,14 @@ fn decode_entities(s : String) -> String {
 /// the text that follows a backslash escape: `\&ouml;` is an escaped
 /// ampersand and not the character ö.
 ///
+/// The upper bounds are the guards of the loops that read them; they hold
+/// wherever a character is read, and are not promises the caller keeps.
+//@ requires i >= 0
+//@ requires i < cs.length()
+//@ invariant j >= 0
+//@ invariant j < cs.length()
+//@ invariant i + 1 >= 0
+//@ invariant i + 1 < cs.length()
 fn scan_entity(cs : Chars, i : Int32) -> (String, Int32)? {
   if i >= cs.length() || cs[i] != '&' {
     return None

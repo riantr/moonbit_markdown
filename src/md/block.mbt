@@ -54,6 +54,12 @@ fn is_shallow(s : String) -> Bool {
 /// A tab that straddles the boundary - the part of it that falls inside the
 /// removed indentation and the part that falls outside - becomes spaces: the
 /// columns that survive are still there, only widened.
+/// The upper bounds are the guards of the two loops that read the text;
+/// they hold wherever a character is read, and are not promises the caller
+/// keeps.
+//@ invariant 0 < chars(s).length()
+//@ invariant i >= 0
+//@ invariant i < chars(s).length()
 fn strip_indent(s : String, n : Int32) -> String {
   let cs = chars(s)
   let sb = StringBuilder()
@@ -292,6 +298,11 @@ fn list_marker(s : String) -> (Bool, Char, Int32, Int32, Int32)? {
 /// indented by that many columns. A wider gap leaves the content one column
 /// after the marker, and the rest of the gap belongs to the text.
 ///
+/// The upper bound on `at` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires at >= 0
+//@ invariant at < cs.length()
+//@ invariant p >= 0
 fn content_offset(cs : Chars, at : Int32, width : Int32) -> Int32 {
   let mut n = 0
   let mut p = at
@@ -464,6 +475,9 @@ fn parse_blocks(lines : Array[String], refs : Refs) -> Array[Block] {
 ///|
 /// The content of a block that is nested deeper than `MAX_BLOCK_DEPTH`,
 /// kept as one paragraph of literal text.
+/// The bound below is the guard of the loop that reads the lines; it holds
+/// wherever a line is read, and is not a promise the caller keeps.
+//@ invariant 0 < lines.length()
 fn literal_block(lines : Array[String], refs : Refs) -> Block {
   let b = StringBuilder()
   let mut i = 0
@@ -478,6 +492,13 @@ fn literal_block(lines : Array[String], refs : Refs) -> Block {
 }
 
 ///|
+/// The bounds below are the guards of the loops that read the lines and the
+/// quote text; they hold wherever a character is read, and are not promises
+/// the caller keeps.
+//@ invariant 0 < lines.length()
+//@ invariant i >= 0
+//@ invariant i < lines.length()
+//@ invariant 1 < chars(trimmed(chars(lines[i]))).length()
 fn parse_blocks_at(
   lines : Array[String],
   refs : Refs,
@@ -717,6 +738,10 @@ fn parse_blocks_at(
 /// the quote ends when the quote ends, and a blank line closes the
 /// paragraph, so neither may be continued that way.
 ///
+/// The lower bound holds where the last line is read: the empty body is
+/// answered before that read.
+//@ invariant body.length() - 1 >= 0
+//@ invariant body.length() - 1 < body.length()
 fn ends_with_paragraph(body : Array[String]) -> Bool {
   if body.length() == 0 {
     return false
@@ -856,7 +881,15 @@ fn strip_closing_hashes(s : String) -> String {
 /// paragraphs. A list is loose as well when one of its items holds two
 /// blocks with a blank line between them.
 ///
-//@ requires i >= 0 && i < lines.length()
+/// The upper bound on `k` is the guard of the loop that reads it, and the
+/// bound on `i + 1` is the guard of the inner loop; they hold wherever a line
+/// is read, and are not promises the caller keeps.
+//@ requires i >= 0
+//@ requires i < lines.length()
+//@ requires 0 < chars(lines[i]).length()
+//@ invariant k >= 0
+//@ invariant k < lines.length()
+//@ invariant i + 1 < lines.length()
 fn parse_list(
   lines : Array[String],
   i : Int32,

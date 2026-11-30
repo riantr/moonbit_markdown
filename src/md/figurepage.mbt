@@ -67,6 +67,13 @@ pub fn paper_size(spec : String) -> (Double, Double)? {
 
 ///|
 /// A number of millimetres, written the way the CSS wants it.
+/// The bounds below are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ invariant i >= 0
+//@ invariant i < @tx.chars(s).length()
+//@ invariant i + 1 < @tx.chars(s).length()
+//@ invariant 0 < @tx.chars(s).length()
+//@ invariant i + 1 >= 0
 fn number_mm(s : String) -> Double? {
   let cs = @tx.chars(s)
   let n = cs.length()

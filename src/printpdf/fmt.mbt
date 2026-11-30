@@ -61,6 +61,13 @@ pub fn group(n : Int32) -> String {
 /// the text can be `16302`, `1819.5` or `0.30000000000000004`. This reads
 /// that back without raising, which the core library's parser would.
 ///
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ invariant 0 < @text.chars(s).length()
+//@ invariant i >= 0
+//@ invariant i < @text.chars(s).length()
+//@ invariant i + 1 < @text.chars(s).length()
+//@ invariant i + 1 >= 0
 pub fn parse_num(s : String) -> Double {
   let cs = @text.chars(s)
   let mut i = 0

@@ -45,6 +45,10 @@ fn fixture() -> String {
 ///|
 /// How many times `needle` occurs in `haystack`.
 ///
+/// The bounds are the guards of the loop that searches the needle; they hold
+/// wherever a character is read, and are not promises the caller keeps.
+//@ invariant 0 + 0 < @text.chars(haystack).length()
+//@ invariant 0 < @text.chars(needle).length()
 fn count_of(haystack : String, needle : String) -> Int32 {
   let cs = @text.chars(haystack)
   let nc = @text.chars(needle)

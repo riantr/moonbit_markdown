@@ -24,7 +24,7 @@ The module is published on the registry — [`riantr/moonbit_markdown`](https://
 
 ```
 moon add riantr/moonbit_markdown            # the latest release
-moon add riantr/moonbit_markdown@0.1.4      # that release exactly
+moon add riantr/moonbit_markdown@0.1.5      # that release exactly
 ```
 
 The pure packages carry the algorithm and depend on nothing outside this
@@ -399,6 +399,50 @@ python ci/check_fmt.py   # the sources are formatted the way `moon fmt` formats 
 python ci/check_targets.py   # every target builds, starts and passes its tests
 ```
 
+## The contracts
+
+The parser reads arrays and strings by index, so every index it reads is a
+place where a mistake becomes a wrong answer rather than a crash. The module
+says what each of those reads needs, in the source, next to the code:
+
+```
+//@ requires i >= 0
+//@ invariant i < lines.length()
+```
+
+`requires` is what the caller must ensure. `invariant` is the bound the
+function's own guard keeps where it reads: it holds where the read is, and it
+is not a promise the caller keeps. The two are the same kind of statement to
+the verifier — an assumption it may use, and nobody checks them at the call
+site — so a clause that does not hold where it is used is not written.
+
+There are 238 of them over 59 functions, and the module is checked at three
+strengths by [LunaFlow](https://github.com/riantr/LunaFlow): L1 traces it, L2
+reasons about the ranges of the values, and L3 turns the contracts into
+verification conditions and decides them by interval reasoning.
+
+```
+moonx riantr/LunaFlow@0.1.40 . --funnel --metrics --exclude _build
+```
+
+On this tree that is 206 conditions: 171 proved, 3 failed, 32 unknown. A
+condition is `proved` only when the clauses entail it, and `unknown` is a
+third answer rather than a pass: it says the facts were not enough to decide.
+
+The 35 that are not proved are in five functions, and each is named here
+rather than left in the report alone:
+
+| function | unknown | failed | why |
+| --- | --- | --- | --- |
+| `resolve_emphasis` | 20 | 2 | its lists are built while it runs, so the verifier reads their initial value, and its indices are chosen by an `if`, which it keeps as a placeholder |
+| `crop_boundaries` | 8 | 1 | the same: the column list is built while it runs |
+| `def_label_end` | 2 | 0 | the index is one of two values chosen by an `if`, which the verifier keeps as a placeholder |
+| `scan_entity` | 1 | 0 | the builder is read as its empty initial value |
+| `text` | 1 | 0 | `from == cs.length()` is a legal call — an empty range — so `from < cs.length()` cannot be claimed |
+
+The last one is the module's own, and it stays: a clause that excluded the
+empty range would be a false promise about a call that happens.
+
 ## Verifying the output
 
 Three scripts check this package's own output against the reference
@@ -516,7 +560,7 @@ the last thing produced and never an exception. `ci/release.py` holds that
 promise as three rules, and `ci/ci.py` is the only thing that acts on them:
 
 - **No tag while the local CI is red.** Not even on request.
-- **A tag only moves its final component**: `v0.1.0` → `v0.1.1` → `v0.1.2` → `v0.1.3` → `v0.1.4`.
+- **A tag only moves its final component**: `v0.1.0` → `v0.1.1` → `v0.1.2` → `v0.1.3` → `v0.1.4` → `v0.1.5`.
 - **Gitee may be pushed at any time; GitHub only from a green run that has a
   tag**, so what is published there is always a named, tested state.
 

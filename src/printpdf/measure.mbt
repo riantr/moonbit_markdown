@@ -231,6 +231,10 @@ pub fn measure_page(sources : Array[String], mermaid_js : String) -> String {
 ///|
 /// A list of diagram sources as a JSON array.
 ///
+/// The upper bound on `i` is the guard of the loop that reads it; it holds
+/// wherever a source is read, and is not a promise the caller keeps.
+//@ invariant i >= 0
+//@ invariant i < sources.length()
 pub fn sources_json(sources : Array[String]) -> String {
   let sb = StringBuilder()
   sb.write_string("[")

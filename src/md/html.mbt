@@ -370,6 +370,11 @@ pub const DEFAULT_CSS : String = "@page{size:A4 portrait;margin:12mm}html{box-si
 ///
 /// A fenced code block that merely shows the markup is escaped by the renderer,
 /// so it cannot match the needle.
+/// The bounds below hold because the needle was found in `rest`; they are
+/// not promises the caller keeps.
+//@ invariant i >= 0
+//@ invariant i < rest.length()
+//@ invariant 0 < rest.length()
 fn number_figures(body : String) -> String {
   let needle = "<div class=\"mermaid\">"
   let sb = StringBuilder()

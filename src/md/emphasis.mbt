@@ -87,6 +87,8 @@ fn repeat_char(c : Char, n : Int32) -> String {
 ///|
 /// The inline nodes a cell stands for.
 ///
+//@ requires idx >= 0
+//@ requires idx < cells.length()
 fn cell_inline(cells : Array[Cell], idx : Int32) -> Inline {
   let c = cells[idx]
   match c.piece {
@@ -99,6 +101,10 @@ fn cell_inline(cells : Array[Cell], idx : Int32) -> Inline {
 ///|
 /// Put a cell between two cells that are already linked.
 ///
+//@ requires before >= 0
+//@ requires before < cells.length()
+//@ requires after >= 0
+//@ requires after < cells.length()
 fn cell_insert_between(
   cells : Array[Cell],
   before : Int32,
@@ -126,6 +132,16 @@ fn cell_insert_between(
 ///|
 /// Take a cell out of the stream.
 ///
+/// The links of a cell may be -1, so the lower bounds on `prev` and `next`
+/// are the function's own guards, not promises the caller keeps. The
+/// upper bounds are a promise the caller does keep: the function writes
+/// through the links, so they have to point into the array.
+//@ requires idx >= 0
+//@ requires idx < cells.length()
+//@ requires cells[idx].prev < cells.length()
+//@ requires cells[idx].next < cells.length()
+//@ invariant cells[idx].prev >= 0
+//@ invariant cells[idx].next >= 0
 fn cell_unlink(cells : Array[Cell], idx : Int32) -> Unit {
   let c = cells[idx]
   if c.prev >= 0 {
@@ -184,6 +200,14 @@ fn odd_match(closer : Delim, opener : Delim) -> Bool {
 /// piece, and an array alone would make that a copy of the rest of the
 /// stream.
 ///
+/// Every index of this function is into one of its own local lists, and the
+/// verifier reads the length of a local list from the list's initialiser, so
+/// no clause can state a bound that is true. The one bound that can be stated
+/// is the one on `pieces`, which is a parameter and not a local list: the loop
+/// reads it only while the index is inside it, so the bound holds where the
+/// read is, and is not a promise the caller keeps.
+//@ invariant i >= 0
+//@ invariant 0 < pieces.length()
 fn resolve_emphasis(pieces : Array[Piece]) -> Array[Inline] {
   // ---- lay the pieces out as a list
   let cells : Array[Cell] = []
@@ -327,6 +351,12 @@ fn resolve_emphasis(pieces : Array[Piece]) -> Array[Inline] {
 /// Take the cells between two cells out of the stream and return the inline
 /// nodes they stand for.
 ///
+//@ requires before >= 0
+//@ requires before < cells.length()
+//@ requires after >= 0
+//@ requires after < cells.length()
+//@ requires cells[before].next >= 0
+//@ requires cells[before].next < cells.length()
 fn cell_take_between(
   cells : Array[Cell],
   before : Int32,
@@ -359,6 +389,16 @@ fn cell_take_between(
 ///|
 /// Take a stack entry out of the stack.
 ///
+/// The links of a stack entry may be -1, so the lower bounds on `prev` and
+/// `next` are the function's own guards, not promises the caller keeps.
+/// The upper bounds are a promise the caller does keep: the function
+/// writes through the links, so they have to point into the array.
+//@ requires idx >= 0
+//@ requires idx < nodes.length()
+//@ requires nodes[idx].prev < nodes.length()
+//@ requires nodes[idx].next < nodes.length()
+//@ invariant nodes[idx].prev >= 0
+//@ invariant nodes[idx].next >= 0
 fn snode_unlink(nodes : Array[SNode], idx : Int32) -> Unit {
   let n = nodes[idx]
   if n.prev >= 0 {
@@ -385,6 +425,12 @@ fn snode_unlink(nodes : Array[SNode], idx : Int32) -> Unit {
 /// Take the stack entries between two of them out of the stack. The runs they
 /// stand for stay in the stream as literal text.
 ///
+//@ requires opener >= 0
+//@ requires opener < nodes.length()
+//@ requires closer >= 0
+//@ requires closer < nodes.length()
+//@ requires nodes[closer].prev >= 0
+//@ requires nodes[closer].prev < nodes.length()
 fn snode_remove_between(
   nodes : Array[SNode],
   opener : Int32,

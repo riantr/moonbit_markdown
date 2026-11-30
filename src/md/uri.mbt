@@ -81,6 +81,10 @@ fn utf8_bytes(c : Char) -> Array[Int32] {
 ///|
 /// Write one byte as a percent sign and its hexadecimal value.
 ///
+//@ requires ((n >> 4) & 15) >= 0
+//@ requires ((n >> 4) & 15) < chars("0123456789ABCDEF").length()
+//@ requires (n & 15) >= 0
+//@ requires (n & 15) < chars("0123456789ABCDEF").length()
 fn write_percent(sb : StringBuilder, n : Int32) -> Unit {
   let hex = chars("0123456789ABCDEF")
   sb.write_char('%')

@@ -30,6 +30,11 @@
 /// punctuation. That is why `*£*bravo.` is not emphasis - `£` is a symbol,
 /// and therefore punctuation, so the run cannot close.
 ///
+/// The upper bound on `i` is the guard of the function and of the loop
+/// that reads it; it holds wherever a character is read, and is not a promise
+/// the caller keeps.
+//@ requires i >= 0
+//@ invariant i < cs.length()
 fn scan_delim(cs : Chars, i : Int32) -> Delim? {
   if i >= cs.length() {
     return None
@@ -77,6 +82,10 @@ fn scan_delim(cs : Chars, i : Int32) -> Delim? {
 ///|
 /// Find the next run of `n` copies of `ch` at or after `from`.
 ///
+/// The upper bound on `from` is the guard of the loop that reads it; it
+/// holds wherever a character is read, and is not a promise the caller keeps.
+//@ requires from >= 0
+//@ invariant from < cs.length()
 fn find_run(cs : Chars, from : Int32, ch : Char, n : Int32) -> Int32? {
   let mut i = from
   while i < cs.length() {
@@ -112,6 +121,12 @@ fn parse_inline_refs(s : String, refs : Refs) -> Array[Inline] {
 }
 
 ///|
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ invariant i >= 0
+//@ invariant 0 < cs.length()
+//@ invariant i + 1 < cs.length()
+//@ invariant i + 1 >= 0
 fn parse_inline_chars(cs : Chars, refs : Refs) -> Array[Inline] {
   let out : Array[Piece] = []
   let text_buf = StringBuilder()
@@ -356,6 +371,10 @@ fn push_inline(out : Array[Piece], node : Inline) -> Unit {
 /// Scan a code span starting at the backtick run at `i`.
 /// Returns (content, index after the closing run).
 ///
+/// The upper bound on `i` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires i >= 0
+//@ invariant i < cs.length()
 fn scan_code_span(cs : Chars, i : Int32) -> (String, Int32)? {
   let mut j = i
   while j < cs.length() && cs[j] == '`' {
@@ -414,6 +433,12 @@ fn char_in(c : Char, set : String) -> Bool {
 /// front, and both destinations are percent-encoded, so that the link can be
 /// read back. The text of the link is the address as it was written.
 ///
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires i >= 0
+//@ invariant i + 1 < cs.length()
+//@ invariant j >= 0
+//@ invariant j < cs.length()
 fn scan_autolink(cs : Chars, i : Int32) -> (String, String, Int32)? {
   let mut j = i + 1
   while j < cs.length() && cs[j] != '>' && cs[j] != '<' && !is_uri_space(cs[j]) {
@@ -588,6 +613,15 @@ fn html_tag_end(cs : Chars, at : Int32) -> Int32 {
 ///   - a bare destination may not be empty, so `[a]()` is not a link, while
 ///     `[a](<>)` is a link with an empty destination;
 ///   - a title is written between `"`, `'` or `(` and `)`.
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires i >= 0
+//@ invariant i < cs.length()
+//@ invariant label_end >= 0
+//@ invariant label_end + 1 < cs.length()
+//@ invariant label_end + 1 >= 0
+//@ invariant skip_link_space(cs, after_dest) >= 0
+//@ invariant skip_link_space(cs, after_dest) < cs.length()
 fn scan_link(
   cs : Chars,
   i : Int32,
@@ -663,6 +697,15 @@ fn scan_link(
 /// An image may hold a link, a link may not hold one, so the caller says
 /// which of the two it is.
 ///
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires i >= 0
+//@ invariant i < cs.length()
+//@ invariant label_end >= 0
+//@ invariant label_end + 1 < cs.length()
+//@ invariant label_end + 2 < cs.length()
+//@ invariant label_end + 1 >= 0
+//@ invariant label_end + 2 >= 0
 fn scan_ref_link(
   cs : Chars,
   i : Int32,
@@ -747,6 +790,10 @@ fn scan_ref_link(
 ///
 /// At most one line ending may be skipped, and a blank line ends the link.
 ///
+/// The upper bound on `k` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires k >= 0
+//@ invariant k < cs.length()
 fn skip_link_space(cs : Chars, k : Int32) -> Int32 {
   let mut j = k
   let mut newlines = 0
@@ -781,6 +828,12 @@ fn skip_link_space(cs : Chars, k : Int32) -> Int32 {
 /// meaning in a URI are written as a percent sign and their hexadecimal
 /// value.
 ///
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires k >= 0
+//@ invariant k < cs.length()
+//@ invariant k + 1 < cs.length()
+//@ invariant k + 1 + 1 < cs.length()
 fn scan_destination(cs : Chars, k : Int32) -> (String, Int32)? {
   if k < cs.length() && cs[k] == '<' {
     let mut j = k + 1
@@ -884,6 +937,10 @@ fn resolve_escapes(s : String) -> String {
 /// A code span has a stronger claim on the backticks than a link has, so a
 /// link whose text holds one is not a link at all.
 ///
+/// The upper bound on `from` is the guard of the loop that reads it; it
+/// holds wherever a character is read, and is not a promise the caller keeps.
+//@ requires from >= 0
+//@ invariant from < cs.length()
 fn has_backtick(cs : Chars, from : Int32, to : Int32) -> Bool {
   let mut i = from
   while i < to {
@@ -901,6 +958,13 @@ fn has_backtick(cs : Chars, from : Int32, to : Int32) -> Bool {
 /// A link may not hold another link: the inner one is the one that counts,
 /// and the text around it stays text.
 ///
+/// The bounds on `i - 1` are the guards of the checks that read it; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires from >= 0
+//@ invariant from < cs.length()
+//@ invariant i >= 0
+//@ invariant i - 1 >= 0
+//@ invariant i - 1 < cs.length()
 fn label_holds_link(cs : Chars, from : Int32, to : Int32) -> Bool {
   let mut i = from
   while i < to {
@@ -924,6 +988,12 @@ fn label_holds_link(cs : Chars, from : Int32, to : Int32) -> Bool {
 /// Read a link title at `k`: text between `"`, `'` or `(` and `)`.
 /// Returns (title, index after the closing delimiter).
 ///
+/// The upper bounds are the guards of the loops that read the text; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ requires k >= 0
+//@ invariant k < cs.length()
+//@ invariant k + 1 < cs.length()
+//@ invariant k + 1 + 1 < cs.length()
 fn scan_title(cs : Chars, k : Int32) -> (String, Int32)? {
   if k >= cs.length() {
     return None

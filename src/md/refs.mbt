@@ -82,6 +82,9 @@ fn add_ref(refs : Refs, label : String, dest : String, title : String) -> Unit {
 /// that follows the text of a paragraph is part of that paragraph: a
 /// paragraph is never interrupted by one.
 ///
+/// The bound below is the guard of the loop that reads the lines; it
+/// holds wherever a line is read, and is not a promise the caller keeps.
+//@ invariant 0 < lines.length()
 fn extract_refs(lines : Array[String]) -> (Refs, Array[String]) {
   let refs : Refs = []
   let rest : Array[String] = []
@@ -198,6 +201,9 @@ const MAX_DEF_LINES : Int32 = 64
 /// could reach: it stops at a blank line or at the end of the document, so
 /// nothing that follows can change the reading of the text.
 ///
+//@ requires i >= 0
+//@ requires i < lines.length()
+//@ invariant j >= 0
 fn def_text(lines : Array[String], i : Int32, span : Int32) -> (String, Bool) {
   let sb = StringBuilder()
   let mut j = i
@@ -228,6 +234,14 @@ fn def_text(lines : Array[String], i : Int32, span : Int32) -> (String, Bool) {
 /// The label may be broken over several lines. It may not hold a bracket, so
 /// a second bracket ends the search: there is no definition there.
 ///
+/// The bounds on `content` and `a` are the guards of the loops that read
+/// them; they hold wherever a character is read, and are not promises the
+/// caller keeps.
+//@ requires i >= 0
+//@ requires i < lines.length()
+//@ invariant 0 < chars(content).length()
+//@ invariant a >= 0
+//@ invariant a < chars(content).length()
 fn def_label_end(lines : Array[String], i : Int32) -> Int32? {
   let (_markers, content) = split_quote_marker(lines[i])
   let cs = chars(content)
@@ -293,6 +307,8 @@ const TITLE_MAY_START : Int32 = 2
 /// title may each be broken off onto the next line, and the title may even
 /// hold several lines. Nothing may follow the definition but spaces.
 ///
+//@ requires i >= 0
+//@ requires i < lines.length()
 fn parse_ref_definition(
   lines : Array[String],
   i : Int32,
@@ -468,6 +484,11 @@ fn read_def(text : String) -> (String, String, String, Int32, Int32)? {
 ///
 /// At most one line ending may be skipped.
 ///
+/// The upper bound on `k` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires k >= 0
+//@ invariant k < cs.length()
+//@ invariant j >= 0
 fn skip_def_space(cs : Chars, k : Int32) -> Int32 {
   let mut j = k
   let mut newline = false
@@ -494,6 +515,13 @@ fn skip_def_space(cs : Chars, k : Int32) -> Int32 {
 /// Read the title of a definition at `k`: text between `"`, `'` or `(` and
 /// its closing mark. The title may hold line endings.
 ///
+/// The upper bounds on `k` are the guards of the loops and of the escape
+/// check that read them; they hold wherever a character is read, and are not
+/// promises the caller keeps.
+//@ requires k >= 0
+//@ invariant k < cs.length()
+//@ invariant k + 1 < cs.length()
+//@ invariant k + 1 + 1 < cs.length()
 fn scan_ref_title(cs : Chars, k : Int32) -> (String, Int32)? {
   if k >= cs.length() {
     return None
@@ -524,6 +552,9 @@ fn scan_ref_title(cs : Chars, k : Int32) -> (String, Int32)? {
 ///|
 /// The number of lines the text holds, up to `end`.
 ///
+/// The bound below is the guard of the loop that reads the text; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ invariant 0 < cs.length()
 fn line_count(cs : Chars, end : Int32) -> Int32 {
   let mut n = 1
   let mut i = 0
@@ -543,7 +574,12 @@ fn line_count(cs : Chars, end : Int32) -> Int32 {
 /// A fenced code block runs to its closing fence, an indented code block to
 /// the last line that is indented by four columns.
 ///
-//@ requires i >= 0 && i < lines.length()
+/// The upper bound on `j` is the guard of the loop that reads it; it holds
+/// wherever a line is read, and is not a promise the caller keeps.
+//@ requires i >= 0
+//@ requires i < lines.length()
+//@ invariant j >= 0
+//@ invariant j < lines.length()
 fn code_block_end(lines : Array[String], i : Int32) -> Int32? {
   let line = lines[i]
   if is_shallow(line) {

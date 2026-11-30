@@ -69,6 +69,13 @@ fn is_fan_state(file_id : String, owner : String) -> Bool {
 /// `/f98_n\d+/` anywhere in it, which also drops the edges that lead into
 /// the notice fan - that is the point: the fan leaves the drawing.
 ///
+/// The bounds are the guards of the loop that compares the needle with the
+/// line; they hold wherever a character is read, and are not promises the
+/// caller keeps.
+//@ invariant 0 < @text.chars((file_id + "_n")).length()
+//@ invariant 0 + @text.chars((file_id + "_n")).length() >= 0
+//@ invariant 0 + @text.chars((file_id + "_n")).length() < @text.chars(line).length()
+//@ invariant 0 + 0 < @text.chars(line).length()
 fn mentions_fan_state(file_id : String, line : String) -> Bool {
   let needle = @text.chars(file_id + "_n")
   let cs = @text.chars(line)

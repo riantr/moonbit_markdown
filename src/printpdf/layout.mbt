@@ -71,6 +71,10 @@ pub struct Span {
 ///
 /// `intervals` are the horizontal extents of the nodes, in any order.
 ///
+/// Every index of this function is into one of its own local lists, and the
+/// verifier reads the length of a local list from the list's initialiser, so
+/// no clause can state a bound that is true.
+//@ invariant j >= 0
 pub fn crop_boundaries(
   intervals : Array[Span],
   total : Double,
@@ -285,6 +289,10 @@ pub fn slice_groups(count : Int32, per_slice : Int32) -> Array[(Int32, Int32)] {
 /// row, and the `scan` node is declared last so that it sits at the top of
 /// the column.
 ///
+/// The upper bound on `i` is the guard of the loop that reads it; it holds
+/// wherever a file is read, and is not a promise the caller keeps.
+//@ invariant i >= 0
+//@ invariant i < d.files.length()
 pub fn slice_source(d : @mermaid.Diagram, from : Int32, to : Int32) -> String {
   let sb = StringBuilder()
   sb.write_string("stateDiagram-v2\n    direction LR\n")

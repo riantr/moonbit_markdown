@@ -157,6 +157,16 @@ fn slice_page_html(caption : String, slot : Int32) -> String {
 /// The key map of the whole strip, the table of its regions, and the note
 /// that explains why the strip is printed as a map.
 ///
+/// The upper bound on `i` is the guard of the loop that reads it; it holds
+/// wherever a value is read, and is not a promise the caller keeps.
+///
+/// `WC_PX` is the width of a page in pixels. It is a constant, and it is
+/// not zero, so the scale factor below is well defined.
+//@ requires p.detail_index >= 0
+//@ requires p.detail_index < d.files.length()
+//@ invariant i >= 0
+//@ invariant i < classify(m.nodes, p.detail_id).state_x.length()
+//@ invariant WC_PX != 0
 fn keymap_page_html(
   d : @mermaid.Diagram,
   p : PrintPlan,
@@ -366,6 +376,8 @@ fn finding_label(f : @mermaid.FileBlock) -> String {
 /// The finding, enlarged: a caption and a crop window holding the focused
 /// drawing.
 ///
+//@ requires p.detail_index >= 0
+//@ requires p.detail_index < d.files.length()
 fn enlarged_page_html(
   d : @mermaid.Diagram,
   p : PrintPlan,
@@ -403,6 +415,8 @@ fn enlarged_page_html(
 /// The notices of the actionable file, as a list, with the footnote they all
 /// share printed once.
 ///
+//@ requires p.detail_index >= 0
+//@ requires p.detail_index < d.files.length()
 fn notice_list_page_html(d : @mermaid.Diagram, p : PrintPlan) -> String {
   let f = d.files[p.detail_index]
   let notices = @mermaid.drawn_file_notices(f)

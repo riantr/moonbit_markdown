@@ -335,6 +335,11 @@ fn read_mermaid_js(named : String?) -> String? {
 ///|
 /// The document title of an HTML page, taken from its file name.
 ///
+/// The upper bounds are the guards of the loops that read the path; they
+/// hold wherever a character is read, and are not promises the caller keeps.
+//@ invariant 0 < @text.chars(path).length()
+//@ invariant start >= 0
+//@ invariant start < @text.chars(path).length()
 fn file_title(path : String) -> String {
   let cs = @text.chars(path)
   let mut start = 0
@@ -702,6 +707,9 @@ fn mmd_to_measure(
 /// intermediate pages can be looked at, or printed again, next to the
 /// document they produced.
 ///
+/// The bound below is the guard of the loop that reads the path; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ invariant 0 < @text.chars(out_path).length()
 fn sidecar_path(out_path : String, suffix : String) -> String {
   let cs = @text.chars(out_path)
   let mut dot = -1
@@ -832,6 +840,15 @@ fn mmd_to_pdf(
 /// Run the command line tool with the given arguments (argv, argv[0] is the
 /// program itself).
 ///
+/// The upper bounds are the guards of the checks that read the arguments;
+/// they hold wherever an argument is read, and are not promises the caller
+/// keeps.
+//@ invariant user_arg_start(args) >= 0
+//@ invariant user_arg_start(args) + 1 >= 0
+//@ invariant user_arg_start(args) + 1 + 1 >= 0
+//@ invariant user_arg_start(args) < args.length()
+//@ invariant user_arg_start(args) + 1 < args.length()
+//@ invariant user_arg_start(args) + 1 + 1 < args.length()
 pub fn run(args : Array[String]) -> Unit {
   let mut i = user_arg_start(args)
   if i >= args.length() {

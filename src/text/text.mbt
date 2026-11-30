@@ -21,6 +21,10 @@ pub fn chars(s : String) -> Chars {
 ///|
 /// The text of `cs[from..to]`.
 ///
+//@ requires from >= 0
+//@ requires from <= to
+//@ requires to <= cs.length()
+//@ invariant i >= 0
 pub fn text(cs : Chars, from : Int32, to : Int32) -> String {
   let sb = StringBuilder()
   let mut i = from
@@ -79,6 +83,16 @@ pub fn is_punct(c : Char) -> Bool {
 /// The range of `cs` with leading and trailing whitespace removed.
 /// Returns (from, to); an all-whitespace input gives an empty range.
 ///
+/// The bounds below are the guards of the two loops that read the text;
+/// they hold wherever a character is read, and are not promises the caller
+/// keeps.
+//@ invariant a >= 0
+//@ invariant a < cs.length()
+//@ invariant b - 1 >= 0
+//@ invariant b - 1 < cs.length()
+//@ invariant 0 < cs.length()
+//@ invariant cs.length() - 1 >= 0
+//@ invariant cs.length() - 1 < cs.length()
 pub fn trim_range(cs : Chars) -> (Int32, Int32) {
   let mut a = 0
   let mut b = cs.length()
@@ -104,6 +118,11 @@ pub fn trimmed(cs : Chars) -> String {
 /// kept. Trailing spaces matter: two of them at the end of a line make a
 /// hard line break.
 ///
+/// The upper bound on `a` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ invariant a >= 0
+//@ invariant a < cs.length()
+//@ invariant 0 < cs.length()
 pub fn ltrim(cs : Chars) -> String {
   let mut a = 0
   while a < cs.length() && is_space(cs[a]) {

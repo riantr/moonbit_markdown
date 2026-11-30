@@ -96,6 +96,9 @@ fn from_extern(s : XExternString) -> String {
 /// A drive on its own is not a directory: "C:\out.html" is in the root of
 /// the drive, and "C:" names the current directory of the drive, which is
 /// not something to look for.
+/// The bound below is the guard of the loop that reads the path; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ invariant 0 < @text.chars(path).length()
 fn parent_dir(path : String) -> String {
   let cs = @text.chars(path)
   let mut cut = -1

@@ -111,6 +111,12 @@ fn html_block_kind(s : String) -> HtmlKind? {
 /// The name holds the letters only; what follows the name is looked at by
 /// the caller.
 ///
+/// The upper bound on `j` is the guard of the loop that reads it; it holds
+/// wherever a character is read, and is not a promise the caller keeps.
+//@ requires at >= 0
+//@ invariant j >= 0
+//@ invariant j < cs.length()
+//@ invariant at < cs.length()
 fn tag_name_at(cs : Chars, at : Int32) -> (String, Int32) {
   let mut j = at
   while j < cs.length() && cs[j].is_ascii_alphabetic() {
